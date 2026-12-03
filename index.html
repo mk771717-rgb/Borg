@@ -1,13 +1,15 @@
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>نظام إدارة حسابات العمارة</title>
+    <title>حسابات العمارة</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
+        /* متغيرات التصميم والألوان الموحدة للواجهة */
         :root {
             --navy-950: #090d16;
             --navy-900: #0f172a;
@@ -64,7 +66,7 @@
             background-color: var(--slate-100);
             color: var(--navy-900);
             line-height: 1.4;
-            padding-bottom: 40px;
+            padding-bottom: 48px;
         }
 
         .hidden {
@@ -83,10 +85,11 @@
             padding: 0 8px;
         }
 
+        /* شريط العنوان العلوي الثابت */
         .app-header {
             background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
             color: var(--white);
-            padding: 8px 0;
+            padding: 9px 0;
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
             position: sticky;
             top: 0;
@@ -99,31 +102,31 @@
             align-items: center;
             justify-content: space-between;
             gap: 6px;
-            margin-bottom: 6px;
+            margin-bottom: 7px;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
         }
 
         .brand-logo {
-            width: 32px;
-            height: 32px;
+            width: 34px;
+            height: 34px;
             border-radius: 8px;
             background: var(--emerald-600);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 17px;
+            font-size: 18px;
             flex-shrink: 0;
         }
 
         .brand-info h1 {
-            font-size: 0.92rem;
+            font-size: 0.96rem;
             font-weight: 800;
-            line-height: 1.15;
+            line-height: 1.2;
         }
 
         .brand-info span {
@@ -137,8 +140,8 @@
             align-items: center;
             gap: 5px;
             flex: 1;
-            min-width: 165px;
-            max-width: 280px;
+            min-width: 170px;
+            max-width: 290px;
         }
 
         .month-select {
@@ -147,40 +150,35 @@
             color: var(--white);
             border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 8px;
-            padding: 4px 6px;
+            padding: 5px 7px;
             font-weight: 700;
             font-size: 0.8rem;
         }
 
-        .resident-banner {
-            background: var(--amber-50);
-            color: var(--amber-700);
-            border: 1px solid #fcd34d;
+        .resident-banner,
+        .admin-banner {
             border-radius: 10px;
             padding: 6px 10px;
             font-size: 0.74rem;
             font-weight: 800;
             margin-top: 6px;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 6px;
+        }
+
+        .resident-banner {
+            background: var(--amber-50);
+            color: var(--amber-700);
+            border: 1px solid #fcd34d;
         }
 
         .admin-banner {
             background: var(--emerald-50);
             color: var(--emerald-700);
             border: 1px solid #6ee7b7;
-            border-radius: 10px;
-            padding: 6px 8px;
-            font-size: 0.72rem;
-            font-weight: 800;
-            margin-top: 6px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 5px;
         }
 
         .btn {
@@ -216,8 +214,8 @@
             background: var(--white);
             border: 1px solid var(--slate-300);
             border-radius: 8px;
-            padding: 6px 8px;
-            font-size: 0.85rem;
+            padding: 7px 9px;
+            font-size: 0.86rem;
             color: var(--navy-900);
             outline: none;
         }
@@ -227,22 +225,24 @@
             box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15);
         }
 
+        /* تبويبات التنقل */
         .tabs-nav {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 5px;
+            gap: 6px;
         }
 
         .tab-btn {
             background: rgba(255, 255, 255, 0.08);
-            color: #cbd5e1;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 8px;
-            padding: 5px 4px;
+            padding: 6px 5px;
             font-size: 0.74rem;
             font-weight: 700;
             cursor: pointer;
             text-align: center;
+            white-space: nowrap;
         }
 
         .tab-btn.active {
@@ -251,6 +251,7 @@
             border-color: var(--emerald-500);
         }
 
+        /* المربعات التلاتة العلوية في صف واحد */
         .summary-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -261,7 +262,7 @@
         .summary-card {
             background: var(--white);
             border-radius: 10px;
-            padding: 6px 7px;
+            padding: 7px 8px;
             box-shadow: var(--shadow);
             border: 1px solid var(--slate-200);
             border-right: 3px solid var(--navy-700);
@@ -271,6 +272,7 @@
         .summary-card.card-emerald { border-right-color: var(--emerald-600); }
         .summary-card.card-amber { border-right-color: var(--amber-600); cursor: pointer; }
 
+        /* شبكة البنود الخمسة (3 أعمدة والصندوق يمتد لعمودين على الموبايل) */
         .breakdown-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -287,7 +289,7 @@
         .item-stat-card {
             background: var(--white);
             border-radius: 10px;
-            padding: 5px 6px;
+            padding: 6px 7px;
             box-shadow: var(--shadow);
             border: 1px solid var(--slate-200);
             border-right: 3px solid var(--slate-500);
@@ -311,7 +313,7 @@
         }
 
         .summary-title {
-            font-size: 0.66rem;
+            font-size: 0.68rem;
             font-weight: 800;
             color: var(--slate-600);
             white-space: nowrap;
@@ -320,31 +322,31 @@
         }
 
         .summary-num {
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             font-weight: 900;
             margin: 1px 0;
-            line-height: 1.2;
+            line-height: 1.25;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
         .summary-sub {
-            font-size: 0.6rem;
+            font-size: 0.62rem;
             color: var(--slate-500);
-            line-height: 1.15;
+            line-height: 1.2;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
         .fund-badge {
-            font-size: 0.58rem;
+            font-size: 0.6rem;
             font-weight: 800;
             background: var(--indigo-50);
             color: var(--indigo-700);
             border: 1px solid #c7d2fe;
-            padding: 1px 5px;
+            padding: 1px 6px;
             border-radius: 99px;
             white-space: nowrap;
         }
@@ -379,14 +381,14 @@
             font-size: 0.72rem;
             box-shadow: 0 2px 6px rgba(220, 38, 38, 0.2);
             white-space: normal;
-            line-height: 1.2;
+            line-height: 1.25;
         }
 
         .btn-emergency-main {
             padding: 8px 6px;
             font-size: 0.72rem;
             white-space: normal;
-            line-height: 1.2;
+            line-height: 1.25;
         }
 
         .emergency-panel {
@@ -429,6 +431,7 @@
             }
         }
 
+        /* قائمة كروت الشقق */
         .apartments-list {
             display: grid;
             grid-template-columns: 1fr;
@@ -500,7 +503,7 @@
         }
 
         .apt-name {
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             font-weight: 800;
             color: var(--navy-900);
             word-break: break-word;
@@ -529,7 +532,7 @@
         .items-mini-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 5px;
+            gap: 6px;
             margin: 6px 0 8px 0;
             padding: 6px;
             background: var(--slate-50);
@@ -612,6 +615,7 @@
             border-top: 1px dashed var(--slate-300);
         }
 
+        /* المصروفات والأرشيف */
         .expense-item {
             display: flex;
             flex-direction: column;
@@ -655,6 +659,7 @@
             padding: 7px;
         }
 
+        /* النوافذ المنبثقة */
         .modal-overlay {
             display: none !important;
             position: fixed;
@@ -760,6 +765,7 @@
 </head>
 <body class="resident-mode">
 
+    <!-- الهيدر العلوي -->
     <header class="app-header">
         <div class="container">
             <div class="header-row">
@@ -797,14 +803,15 @@
             <div id="adminBanner" class="admin-banner hidden">
                 <span>🛡️ وضع الإدارة مفعل</span>
                 <div style="display:flex; gap:5px; align-items:center;">
-                    <button type="button" class="btn btn-navy" style="padding:3px 7px; font-size:0.68rem;" onclick="openChangePinModal()">🔑 تغيير الباسورد</button>
-                    <button type="button" class="btn btn-rose" style="padding:3px 7px; font-size:0.68rem;" onclick="lockAdminMode()">قفل 🔒</button>
+                    <button type="button" class="btn btn-navy" style="padding:3px 8px; font-size:0.68rem;" onclick="openChangePinModal()">🔑 تغيير الباسورد</button>
+                    <button type="button" class="btn btn-rose" style="padding:3px 8px; font-size:0.68rem;" onclick="lockAdminMode()">قفل 🔒</button>
                 </div>
             </div>
         </div>
     </header>
 
     <main class="container">
+        <!-- المربعات التلاتة العلوية في صف واحد -->
         <section class="summary-grid">
             <div class="summary-card card-emerald">
                 <div class="summary-title">المحصّل الفعلي</div>
@@ -825,6 +832,7 @@
             </div>
         </section>
 
+        <!-- بطاقات تفصيل البنود الخمسة -->
         <section class="breakdown-grid">
             <div class="item-stat-card card-water">
                 <div class="summary-title">💧 مياه</div>
@@ -860,6 +868,7 @@
             </div>
         </section>
 
+        <!-- تبويب الشقق -->
         <section id="view-apartments">
             <div class="panel">
                 <div class="action-toolbar admin-only">
@@ -883,7 +892,7 @@
                         </div>
                         <div>
                             <label style="font-size:0.7rem; font-weight:700; color:var(--rose-700);">قيمة الطوارئ للشقة (ج.م):</label>
-                            <input type="number" id="emValue" class="input-field" value="0" min="0">
+                            <input type="number" id="emValue" class="input-field" value="0" min="0" onfocus="this.select()">
                         </div>
                         <div>
                             <label style="font-size:0.7rem; font-weight:700; color:var(--rose-700);">التوزيع على:</label>
@@ -927,6 +936,7 @@
             <div id="apartmentsContainer" class="apartments-list"></div>
         </section>
 
+        <!-- تبويب المصروفات -->
         <section id="view-expenses" class="hidden">
             <div class="panel">
                 <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
@@ -940,7 +950,7 @@
                 <form class="admin-only" onsubmit="addExpenseItem(event)" style="display:grid; grid-template-columns:1fr; gap:6px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--slate-200);">
                     <div style="display:grid; grid-template-columns:2fr 1fr; gap:6px;">
                         <input type="text" id="newExpName" class="input-field" required placeholder="اسم البند (مثال: عامل نظافة)">
-                        <input type="number" id="newExpAmount" class="input-field" required min="0" step="any" placeholder="المبلغ">
+                        <input type="number" id="newExpAmount" class="input-field" required min="0" step="any" placeholder="المبلغ" onfocus="this.select()">
                     </div>
                     <input type="text" id="newExpNote" class="input-field" placeholder="ملاحظات إضافية (اختياري)">
                     <button type="submit" class="btn btn-amber" style="width:100%;">+ إضافة بند مصروف للشهر</button>
@@ -955,13 +965,14 @@
             </div>
         </section>
 
+        <!-- تبويب الفواتير والنسخ -->
         <section id="view-archive" class="hidden">
             <div class="panel">
                 <h2 style="font-size:0.9rem; font-weight:800; margin-bottom:8px;">📸 أرشيف الفواتير والإيصالات (<span id="invHeaderMonth"></span>)</h2>
                 <form class="admin-only" onsubmit="uploadInvoiceImage(event)" style="display:grid; grid-template-columns:1fr; gap:6px;">
                     <div style="display:grid; grid-template-columns:2fr 1fr; gap:6px;">
                         <input type="text" id="invTitleInput" class="input-field" required placeholder="عنوان الفاتورة (مثل: فاتورة المياه)">
-                        <input type="number" id="invAmountInput" class="input-field" placeholder="المبلغ">
+                        <input type="number" id="invAmountInput" class="input-field" placeholder="المبلغ" onfocus="this.select()">
                     </div>
                     <input type="file" id="invFileInput" class="input-field" accept="image/*" required>
                     <button type="submit" class="btn btn-emerald">رفع وحفظ صورة الفاتورة</button>
@@ -988,7 +999,7 @@
         </section>
     </main>
 
-    <!-- نافذة تسجيل دخول الإدارة بالرقم السري -->
+    <!-- نافذة دخول الإدارة -->
     <div id="pinModal" class="modal-overlay" onclick="handleBackdropClick(event, 'pinModal')">
         <div class="modal-box" onclick="event.stopPropagation()">
             <h3 class="modal-title">🔐 دخول وضع الإدارة</h3>
@@ -1007,7 +1018,7 @@
         </div>
     </div>
 
-    <!-- نافذة تغيير الرقم السري للإدارة من داخل التطبيق -->
+    <!-- نافذة تغيير الرقم السري -->
     <div id="changePinModal" class="modal-overlay" onclick="handleBackdropClick(event, 'changePinModal')">
         <div class="modal-box" onclick="event.stopPropagation()">
             <h3 class="modal-title">🔑 تغيير الرقم السري للإدارة</h3>
@@ -1035,6 +1046,7 @@
         </div>
     </div>
 
+    <!-- نافذة تصفير الشهر -->
     <div id="resetConfirmModal" class="modal-overlay" onclick="handleBackdropClick(event, 'resetConfirmModal')">
         <div class="modal-box" onclick="event.stopPropagation()">
             <h3 class="modal-title text-rose">🔄 تصفير كافة خانات ومبالغ الشهر</h3>
@@ -1056,6 +1068,7 @@
         </div>
     </div>
 
+    <!-- نافذة إضافة شهر -->
     <div id="newMonthModal" class="modal-overlay" onclick="handleBackdropClick(event, 'newMonthModal')">
         <div class="modal-box" onclick="event.stopPropagation()">
             <h3 class="modal-title">📅 إضافة شهر جديد</h3>
@@ -1080,6 +1093,7 @@
         </div>
     </div>
 
+    <!-- نافذة نسخ المصروفات -->
     <div id="copyExpModal" class="modal-overlay" onclick="handleBackdropClick(event, 'copyExpModal')">
         <div class="modal-box" onclick="event.stopPropagation()">
             <h3 class="modal-title">📋 نسخ مصروفات العمارة</h3>
@@ -1094,6 +1108,7 @@
         </div>
     </div>
 
+    <!-- نافذة رسالة واتساب -->
     <div id="whatsappModal" class="modal-overlay" onclick="handleBackdropClick(event, 'whatsappModal')">
         <div class="modal-box" onclick="event.stopPropagation()">
             <h3 class="modal-title text-emerald">💬 رسالة فاتورة واتساب</h3>
@@ -1105,6 +1120,7 @@
         </div>
     </div>
 
+    <!-- نافذة معاينة صورة الفاتورة -->
     <div id="imgModal" class="modal-overlay" onclick="handleBackdropClick(event, 'imgModal')">
         <div class="modal-box" style="max-width:540px;" onclick="event.stopPropagation()">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -1115,6 +1131,7 @@
         </div>
     </div>
 
+    <!-- نافذة إعادة ضبط النظام بالكامل -->
     <div id="factoryResetModal" class="modal-overlay" onclick="handleBackdropClick(event, 'factoryResetModal')">
         <div class="modal-box" onclick="event.stopPropagation()">
             <h3 class="modal-title text-rose">⚠️ إعادة ضبط وتصفير النظام بالكامل</h3>
@@ -1131,12 +1148,22 @@
     <div id="toast" class="toast hidden"></div>
 
     <script>
+        /* الثوابت وإعدادات المزامنة والرقم السري */
         const DEFAULT_ADMIN_PIN = "2026";
         const FIREBASE_DB_URL = "https://borg-e5fc9-default-rtdb.europe-west1.firebasedatabase.app/borg_state.json";
         const STORAGE_KEY = "building_accounts_v6_compact";
         const ADMIN_AUTH_KEY = "borg_admin_unlocked_v1";
 
         let isAdminUnlocked = false;
+        let lastLocalEditTime = 0;
+        let pushTimer = null;
+
+        function isUserTyping() {
+            const el = document.activeElement;
+            if (!el) return false;
+            const tag = el.tagName;
+            return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+        }
 
         function getActiveAdminPin() {
             if (state && state.adminPin && String(state.adminPin).trim().length >= 4) {
@@ -1213,7 +1240,7 @@
             }
 
             state.adminPin = newPin;
-            saveState();
+            saveState(false);
             closeAllModals();
             showToast("تم تغيير وحفظ الرقم السري الجديد سحابياً ✅");
         }
@@ -1256,6 +1283,7 @@
             }
         });
 
+        /* سجل الشقق الـ 84 (12 دور × 7 شقق) */
         const APARTMENT_REGISTRY = [
             { id: 1, floor: 1, apt: 1, name: "أ/ جاسر يحيي", status: "unpaid" },
             { id: 2, floor: 1, apt: 2, name: "أ/ جاسر يحيي", status: "unpaid" },
@@ -1437,6 +1465,7 @@
         async function pushToCloud() {
             if (isReadOnlyMode()) return;
             state.updatedAt = Date.now();
+            lastLocalEditTime = Date.now();
             saveLocalState();
             setSyncStatus("12 دور • 84 شقة • جاري المزامنة...");
             try {
@@ -1453,6 +1482,10 @@
         }
 
         async function pullFromCloud(isInitial = false) {
+            if (!isInitial) {
+                if (isUserTyping()) return;
+                if (Date.now() - lastLocalEditTime < 10000) return;
+            }
             try {
                 const res = await fetch(FIREBASE_DB_URL + "?t=" + Date.now(), { cache: "no-store" });
                 if (!res.ok) throw new Error("Failed to fetch");
@@ -1463,10 +1496,11 @@
                     const cloudTime = Number(normalized.updatedAt) || 0;
                     const localTime = Number(state.updatedAt) || 0;
 
-                    if (isReadOnlyMode() || cloudTime >= localTime) {
+                    if (isReadOnlyMode() || cloudTime > localTime) {
+                        if (!isInitial && isUserTyping()) return;
                         const prevMonth = state.currentMonth;
                         state = normalized;
-                        if (isReadOnlyMode() && prevMonth && state.months[prevMonth]) {
+                        if (prevMonth && state.months[prevMonth]) {
                             state.currentMonth = prevMonth;
                         }
                         saveLocalState();
@@ -1485,10 +1519,19 @@
             }
         }
 
-        function saveState() {
+        function saveState(debounceCloud = false) {
             if (isReadOnlyMode()) return;
+            state.updatedAt = Date.now();
+            lastLocalEditTime = Date.now();
             saveLocalState();
-            pushToCloud();
+            if (debounceCloud) {
+                clearTimeout(pushTimer);
+                pushTimer = setTimeout(() => {
+                    pushToCloud();
+                }, 800);
+            } else {
+                pushToCloud();
+            }
         }
 
         function getMonthData() {
@@ -1651,7 +1694,7 @@
                     : '';
 
                 const emLabelColor = isEm ? 'var(--rose-700)' : 'var(--slate-500)';
-                const emField = '<div class="mini-field"><label style="color:' + emLabelColor + ';">🚨 طوارئ</label><input type="number" min="0" value="' + (apt.emergency || 0) + '"' + disAttr + ' onchange="updateAptVal(' + apt.id + ', \'emergency\', this.value)"></div>';
+                const emField = '<div class="mini-field"><label style="color:' + emLabelColor + ';">🚨 طوارئ</label><input type="number" min="0" value="' + (apt.emergency || 0) + '"' + disAttr + ' onfocus="this.select()" oninput="handleAptLiveInput(' + apt.id + ', \'emergency\', this.value)" onchange="commitAptChange(' + apt.id + ')"></div>';
                 const safeName = (apt.name || "").replace(/"/g, "&quot;");
 
                 const editNameBtn = readOnly
@@ -1660,7 +1703,7 @@
 
                 const subActionsGridStyle = readOnly ? 'grid-template-columns: 1fr;' : 'grid-template-columns: 1fr 1fr;';
 
-                return '<div class="apt-card ' + cardClass + '">' +
+                return '<div class="apt-card ' + cardClass + '" id="apt-card-' + apt.id + '">' +
                     '<div class="apt-header">' +
                         '<div style="min-width:0; flex:1;">' +
                             '<div class="apt-badges">' +
@@ -1672,21 +1715,21 @@
                         '</div>' +
                         '<div class="apt-total-box">' +
                             '<span class="apt-total-label">الإجمالي</span>' +
-                            '<span class="apt-total-val">' + total + ' ج.م</span>' +
+                            '<span class="apt-total-val" id="apt-total-' + apt.id + '">' + total + ' ج.م</span>' +
                         '</div>' +
                     '</div>' +
 
                     '<div class="items-mini-grid">' +
-                        '<div class="mini-field"><label>💧 مياه</label><input type="number" min="0" value="' + apt.water + '"' + disAttr + ' onchange="updateAptVal(' + apt.id + ', \'water\', this.value)"></div>' +
-                        '<div class="mini-field"><label>⚡ كهرباء</label><input type="number" min="0" value="' + apt.elec + '"' + disAttr + ' onchange="updateAptVal(' + apt.id + ', \'elec\', this.value)"></div>' +
-                        '<div class="mini-field"><label>🧹 نظافة</label><input type="number" min="0" value="' + apt.clean + '"' + disAttr + ' onchange="updateAptVal(' + apt.id + ', \'clean\', this.value)"></div>' +
-                        '<div class="mini-field"><label>🛡️ حارس</label><input type="number" min="0" value="' + apt.guard + '"' + disAttr + ' onchange="updateAptVal(' + apt.id + ', \'guard\', this.value)"></div>' +
-                        '<div class="mini-field"><label>🏦 صندوق</label><input type="number" min="0" value="' + apt.fund + '"' + disAttr + ' onchange="updateAptVal(' + apt.id + ', \'fund\', this.value)"></div>' +
+                        '<div class="mini-field"><label>💧 مياه</label><input type="number" min="0" value="' + apt.water + '"' + disAttr + ' onfocus="this.select()" oninput="handleAptLiveInput(' + apt.id + ', \'water\', this.value)" onchange="commitAptChange(' + apt.id + ')"></div>' +
+                        '<div class="mini-field"><label>⚡ كهرباء</label><input type="number" min="0" value="' + apt.elec + '"' + disAttr + ' onfocus="this.select()" oninput="handleAptLiveInput(' + apt.id + ', \'elec\', this.value)" onchange="commitAptChange(' + apt.id + ')"></div>' +
+                        '<div class="mini-field"><label>🧹 نظافة</label><input type="number" min="0" value="' + apt.clean + '"' + disAttr + ' onfocus="this.select()" oninput="handleAptLiveInput(' + apt.id + ', \'clean\', this.value)" onchange="commitAptChange(' + apt.id + ')"></div>' +
+                        '<div class="mini-field"><label>🛡️ حارس</label><input type="number" min="0" value="' + apt.guard + '"' + disAttr + ' onfocus="this.select()" oninput="handleAptLiveInput(' + apt.id + ', \'guard\', this.value)" onchange="commitAptChange(' + apt.id + ')"></div>' +
+                        '<div class="mini-field"><label>🏦 صندوق</label><input type="number" min="0" value="' + apt.fund + '"' + disAttr + ' onfocus="this.select()" oninput="handleAptLiveInput(' + apt.id + ', \'fund\', this.value)" onchange="commitAptChange(' + apt.id + ')"></div>' +
                         emField +
                     '</div>' +
 
                     '<div class="apt-actions">' +
-                        '<button type="button" class="status-btn ' + statusBtnClass + '"' + disAttr + ' onclick="cycleAptStatus(' + apt.id + ')">' + statusLabel + '</button>' +
+                        '<button type="button" id="apt-status-btn-' + apt.id + '" class="status-btn ' + statusBtnClass + '"' + disAttr + ' onclick="cycleAptStatus(' + apt.id + ')">' + statusLabel + '</button>' +
                         '<div class="apt-sub-actions" style="' + subActionsGridStyle + '">' +
                             editNameBtn +
                             '<button type="button" class="btn btn-emerald" style="padding:6px 6px; font-size:0.74rem; width:100%;" onclick="openWhatsapp(' + apt.id + ')">💬 فاتورة واتساب</button>' +
@@ -1695,10 +1738,78 @@
 
                     '<div class="apt-name-edit ' + (isNameOpen ? '' : 'hidden') + '">' +
                         '<label style="font-size:0.7rem; font-weight:700; color:var(--slate-600); display:block; margin-bottom:3px;">تعديل اسم الساكن:</label>' +
-                        '<input type="text" class="input-field" style="padding:5px 8px;" value="' + safeName + '"' + disAttr + ' onchange="updateAptVal(' + apt.id + ', \'name\', this.value)">' +
+                        '<input type="text" class="input-field" style="padding:5px 8px;" value="' + safeName + '"' + disAttr + ' onchange="updateAptName(' + apt.id + ', this.value)">' +
                     '</div>' +
                 '</div>';
             }).join("");
+        }
+
+        function handleAptLiveInput(id, field, val) {
+            if (isReadOnlyMode()) return;
+            const data = getMonthData();
+            const apt = data.apartments.find(a => a.id === id);
+            if (!apt) return;
+
+            const num = Math.max(0, Number(val) || 0);
+            apt[field] = num;
+
+            if (field === "emergency" && num > 0 && !data.emergencyActive) {
+                data.emergencyActive = true;
+                syncEmergencyUI();
+            }
+
+            const currentTotal = getAptTotal(apt, Boolean(data.emergencyActive));
+            if (currentTotal > 0) {
+                if (!apt.manualStatusOverride && apt.status !== "closed") {
+                    apt.status = "paid";
+                }
+            } else {
+                if (apt.status !== "closed") {
+                    apt.status = "unpaid";
+                    apt.manualStatusOverride = false;
+                }
+            }
+
+            const totalEl = document.getElementById("apt-total-" + id);
+            if (totalEl) totalEl.textContent = currentTotal + " ج.م";
+
+            const cardEl = document.getElementById("apt-card-" + id);
+            const btnEl = document.getElementById("apt-status-btn-" + id);
+            if (cardEl && btnEl) {
+                cardEl.classList.remove("is-paid", "is-unpaid", "is-closed");
+                btnEl.classList.remove("status-paid", "status-unpaid", "status-closed");
+                if (apt.status === "paid") {
+                    cardEl.classList.add("is-paid");
+                    btnEl.classList.add("status-paid");
+                    btnEl.textContent = "✅ تم التحصيل (مسدد) — اضغط للتغيير";
+                } else if (apt.status === "closed") {
+                    cardEl.classList.add("is-closed");
+                    btnEl.classList.add("status-closed");
+                    btnEl.textContent = "🔒 شقة مغلقة — اضغط للتفعيل";
+                } else {
+                    cardEl.classList.add("is-unpaid");
+                    btnEl.classList.add("status-unpaid");
+                    btnEl.textContent = "⏳ متبقي — اضغط لتأكيد التحصيل ✅";
+                }
+            }
+
+            updateSummary();
+            saveState(true);
+        }
+
+        function commitAptChange(id) {
+            if (isReadOnlyMode()) return;
+            saveState(false);
+        }
+
+        function updateAptName(id, val) {
+            if (isReadOnlyMode()) return;
+            const data = getMonthData();
+            const apt = data.apartments.find(a => a.id === id);
+            if (!apt) return;
+            apt.name = val.trim();
+            saveState(false);
+            renderApartments();
         }
 
         function cycleAptStatus(id) {
@@ -1720,7 +1831,7 @@
                 apt.manualStatusOverride = false;
                 showToast("تم تفعيل الشقة (متبقي) ⏳");
             }
-            saveState();
+            saveState(false);
             renderApartments();
             updateSummary();
         }
@@ -1733,40 +1844,6 @@
                 openNameEditIds.add(id);
             }
             renderApartments();
-        }
-
-        function updateAptVal(id, field, val) {
-            if (isReadOnlyMode()) return;
-            const data = getMonthData();
-            const apt = data.apartments.find(a => a.id === id);
-            if (!apt) return;
-
-            if (field === "name") {
-                apt.name = val.trim();
-            } else {
-                const num = Math.max(0, Number(val) || 0);
-                apt[field] = num;
-
-                if (field === "emergency" && num > 0 && !data.emergencyActive) {
-                    data.emergencyActive = true;
-                    syncEmergencyUI();
-                }
-
-                const currentTotal = getAptTotal(apt, Boolean(data.emergencyActive));
-                if (currentTotal > 0) {
-                    if (!apt.manualStatusOverride && apt.status !== "closed") {
-                        apt.status = "paid";
-                    }
-                } else {
-                    if (apt.status !== "closed") {
-                        apt.status = "unpaid";
-                        apt.manualStatusOverride = false;
-                    }
-                }
-            }
-            saveState();
-            renderApartments();
-            updateSummary();
         }
 
         function executeFullMonthReset() {
@@ -1795,7 +1872,7 @@
                 data.expenses = [];
             }
 
-            saveState();
+            saveState(false);
             closeAllModals();
             syncEmergencyUI();
             renderApartments();
@@ -1835,7 +1912,7 @@
             if (isReadOnlyMode()) return;
             const data = getMonthData();
             data.emergencyActive = !data.emergencyActive;
-            saveState();
+            saveState(false);
             syncEmergencyUI();
             renderApartments();
             updateSummary();
@@ -1868,7 +1945,7 @@
                 }
             });
 
-            saveState();
+            saveState(false);
             syncEmergencyUI();
             renderApartments();
             updateSummary();
@@ -1897,7 +1974,7 @@
                         '<div class="expense-top-row">' +
                             '<strong style="color:var(--slate-500); width:18px; font-size:0.8rem;">' + (idx + 1) + '.</strong>' +
                             '<input type="text" class="input-field" style="flex:2; padding:5px 7px;" value="' + safeName + '"' + disAttr + ' onchange="updateExpense(' + item.id + ', \'name\', this.value)">' +
-                            '<input type="number" min="0" class="input-field" style="flex:1; min-width:80px; text-align:center; font-weight:800; color:#b45309; padding:5px 4px;" value="' + amt + '"' + disAttr + ' onchange="updateExpense(' + item.id + ', \'amount\', this.value)">' +
+                            '<input type="number" min="0" class="input-field" style="flex:1; min-width:80px; text-align:center; font-weight:800; color:#b45309; padding:5px 4px;" value="' + amt + '"' + disAttr + ' onfocus="this.select()" onchange="updateExpense(' + item.id + ', \'amount\', this.value)">' +
                             delBtn +
                         '</div>' +
                         '<input type="text" class="input-field" style="padding:4px 7px; font-size:0.76rem;" placeholder="ملاحظة البند..." value="' + safeNote + '"' + disAttr + ' onchange="updateExpense(' + item.id + ', \'note\', this.value)">' +
@@ -1919,7 +1996,7 @@
                 amount: Math.max(0, Number(document.getElementById("newExpAmount").value) || 0),
                 note: document.getElementById("newExpNote").value.trim()
             });
-            saveState();
+            saveState(false);
             e.target.reset();
             renderExpenses();
             updateSummary();
@@ -1948,7 +2025,7 @@
                     note: ""
                 });
             });
-            saveState();
+            saveState(false);
             renderExpenses();
             updateSummary();
             showToast("تم تحميل بنود مصروفات شهر 11 الافتراضية ✅");
@@ -1964,7 +2041,7 @@
             } else {
                 item[field] = val.trim();
             }
-            saveState();
+            saveState(false);
             renderExpenses();
             updateSummary();
         }
@@ -1973,7 +2050,7 @@
             if (isReadOnlyMode()) return;
             const data = getMonthData();
             data.expenses = (data.expenses || []).filter(x => x.id !== id);
-            saveState();
+            saveState(false);
             renderExpenses();
             updateSummary();
             showToast("تم حذف البند");
@@ -1997,7 +2074,7 @@
             if (!srcData) return;
             const cur = getMonthData();
             cur.expenses = (srcData.expenses || []).map((x, idx) => ({ ...x, id: Date.now() + idx }));
-            saveState();
+            saveState(false);
             closeAllModals();
             renderExpenses();
             updateSummary();
@@ -2035,7 +2112,7 @@
                         date: new Date().toLocaleDateString("ar-EG"),
                         image: compressedDataUrl
                     });
-                    saveState();
+                    saveState(false);
                     e.target.reset();
                     renderInvoices();
                     showToast("تم حفظ صورة الفاتورة 📸");
@@ -2086,7 +2163,7 @@
             if (isReadOnlyMode()) return;
             const data = getMonthData();
             data.invoices = (data.invoices || []).filter(x => x.id !== id);
-            saveState();
+            saveState(false);
             renderInvoices();
             showToast("تم حذف الفاتورة");
         }
@@ -2245,105 +2322,3 @@
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function(ev) {
-                try {
-                    const parsed = JSON.parse(ev.target.result);
-                    const normalized = normalizeState(parsed);
-                    if (normalized) {
-                        normalized.updatedAt = Date.now();
-                        state = normalized;
-                        saveState();
-                        renderAllViews();
-                        showToast("تم استيراد النسخة الاحتياطية بنجاح ✅");
-                    } else {
-                        showToast("ملف غير صالح");
-                    }
-                } catch (err) {
-                    showToast("حدث خطأ أثناء قراءة الملف");
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        function executeFactoryReset() {
-            if (isReadOnlyMode()) return;
-            const keepPin = getActiveAdminPin();
-            localStorage.removeItem(STORAGE_KEY);
-            state = buildDefaultState();
-            state.adminPin = keepPin;
-            state.updatedAt = Date.now();
-            saveState();
-            closeAllModals();
-            renderAllViews();
-            showToast("تم تصفير وإعادة ضبط النظام بالكامل ✅");
-        }
-
-        function switchTab(tabName) {
-            closeAllModals();
-            ["apartments", "expenses", "archive"].forEach(t => {
-                const viewEl = document.getElementById("view-" + t);
-                const btnEl = document.getElementById("tabBtn-" + t);
-                if (t === tabName) {
-                    viewEl.classList.remove("hidden");
-                    btnEl.classList.add("active");
-                } else {
-                    viewEl.classList.add("hidden");
-                    btnEl.classList.remove("active");
-                }
-            });
-        }
-
-        let toastTimeout = null;
-        function showToast(msg) {
-            const t = document.getElementById("toast");
-            t.textContent = msg;
-            t.classList.remove("hidden");
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => t.classList.add("hidden"), 2500);
-        }
-
-        function applyViewModeUI() {
-            const readOnly = isReadOnlyMode();
-            const resBanner = document.getElementById("residentBanner");
-            const admBanner = document.getElementById("adminBanner");
-            const loginBtn = document.getElementById("btnOpenAdminLogin");
-            const lockBtn = document.getElementById("btnLockAdmin");
-
-            if (readOnly) {
-                document.body.classList.add("resident-mode");
-                resBanner.classList.remove("hidden");
-                admBanner.classList.add("hidden");
-                loginBtn.classList.remove("hidden");
-                lockBtn.classList.add("hidden");
-            } else {
-                document.body.classList.remove("resident-mode");
-                resBanner.classList.add("hidden");
-                admBanner.classList.remove("hidden");
-                loginBtn.classList.add("hidden");
-                lockBtn.classList.remove("hidden");
-            }
-        }
-
-        function renderAllViews() {
-            applyViewModeUI();
-            renderMonthDropdown();
-            syncEmergencyUI();
-            renderApartments();
-            renderExpenses();
-            renderInvoices();
-            updateSummary();
-        }
-
-        function initApp() {
-            checkAdminSession();
-            closeAllModals();
-            loadLocalState();
-            renderAllViews();
-            pullFromCloud(true);
-            setInterval(() => pullFromCloud(false), 6000);
-        }
-
-        document.addEventListener("DOMContentLoaded", initApp);
-    </script>
-</body>
-</html>
