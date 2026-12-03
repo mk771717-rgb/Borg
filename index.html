@@ -138,7 +138,7 @@
             gap: 5px;
             flex: 1;
             min-width: 165px;
-            max-width: 260px;
+            max-width: 280px;
         }
 
         .month-select {
@@ -157,11 +157,30 @@
             color: var(--amber-700);
             border: 1px solid #fcd34d;
             border-radius: 10px;
-            padding: 7px 10px;
-            font-size: 0.78rem;
+            padding: 6px 10px;
+            font-size: 0.74rem;
             font-weight: 800;
-            margin-top: 8px;
-            text-align: center;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .admin-banner {
+            background: var(--emerald-50);
+            color: var(--emerald-700);
+            border: 1px solid #6ee7b7;
+            border-radius: 10px;
+            padding: 6px 8px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            margin-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 5px;
         }
 
         .btn {
@@ -712,7 +731,8 @@
         body.resident-mode #searchBox,
         body.resident-mode #filterStatus,
         body.resident-mode #filterFloor,
-        body.resident-mode #monthSelect {
+        body.resident-mode #monthSelect,
+        body.resident-mode #pinInput {
             pointer-events: auto;
             background: var(--white);
         }
@@ -738,7 +758,7 @@
         }
     </style>
 </head>
-<body>
+<body class="resident-mode">
 
     <header class="app-header">
         <div class="container">
@@ -753,7 +773,8 @@
                 <div class="month-bar">
                     <select id="monthSelect" class="month-select" onchange="changeMonth(this.value)"></select>
                     <button type="button" class="btn btn-emerald admin-only" onclick="openModal('newMonthModal')">+ شهر</button>
-                    <button type="button" class="btn btn-sky admin-only" onclick="copyResidentLink()">🔗 لينك السكان</button>
+                    <button type="button" id="btnOpenAdminLogin" class="btn btn-amber" onclick="openPinModal()">🔐 الإدارة</button>
+                    <button type="button" id="btnLockAdmin" class="btn btn-rose hidden" onclick="lockAdminMode()">🔒 قفل</button>
                 </div>
             </div>
 
@@ -769,8 +790,16 @@
                 </button>
             </nav>
 
-            <div id="residentBanner" class="resident-banner hidden">
-                👁️ وضع عرض فقط للسكان — البيانات محمية ولا يمكن تعديل أو إضافة أو حذف أي شيء.
+            <div id="residentBanner" class="resident-banner">
+                <span>👁️ وضع عرض السكان (للقراءة فقط — التعديل محمي برقم سري)</span>
+            </div>
+
+            <div id="adminBanner" class="admin-banner hidden">
+                <span>🛡️ وضع الإدارة مفعل</span>
+                <div style="display:flex; gap:5px; align-items:center;">
+                    <button type="button" class="btn btn-navy" style="padding:3px 7px; font-size:0.68rem;" onclick="openChangePinModal()">🔑 تغيير الباسورد</button>
+                    <button type="button" class="btn btn-rose" style="padding:3px 7px; font-size:0.68rem;" onclick="lockAdminMode()">قفل 🔒</button>
+                </div>
             </div>
         </div>
     </header>
@@ -947,6 +976,7 @@
                 <div style="display:grid; grid-template-columns:1fr; gap:7px;">
                     <button type="button" class="btn btn-emerald" onclick="exportMonthCSV()">📊 تصدير كشف الشهر إلى Excel (CSV)</button>
                     <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ طباعة / حفظ ملخص الشهر PDF</button>
+                    <button type="button" class="btn btn-sky admin-only" onclick="openChangePinModal()">🔑 تغيير الرقم السري للإدارة (PIN)</button>
                     <button type="button" class="btn btn-navy admin-only" onclick="exportBackupJSON()">📥 تصدير نسخة احتياطية كاملة (JSON)</button>
                     <label class="btn btn-outline admin-only" style="cursor:pointer;">
                         📤 استيراد نسخة احتياطية (JSON)
@@ -957,6 +987,53 @@
             </div>
         </section>
     </main>
+
+    <!-- نافذة تسجيل دخول الإدارة بالرقم السري -->
+    <div id="pinModal" class="modal-overlay" onclick="handleBackdropClick(event, 'pinModal')">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <h3 class="modal-title">🔐 دخول وضع الإدارة</h3>
+            <p style="font-size:0.78rem; color:var(--slate-600); margin-bottom:8px;">
+                أدخل الرقم السري الخاص بإدارة العمارة لتفعيل صلاحيات الإضافة والتعديل والحذف:
+            </p>
+            <form onsubmit="submitAdminPin(event)">
+                <div class="form-row">
+                    <input type="password" id="pinInput" inputmode="numeric" class="input-field" style="text-align:center; font-size:1.1rem; font-weight:800; letter-spacing:4px;" placeholder="••••" required>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+                    <button type="button" class="btn btn-light" onclick="closeAllModals()">إلغاء</button>
+                    <button type="submit" class="btn btn-emerald">فتح الإدارة ✅</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة تغيير الرقم السري للإدارة من داخل التطبيق -->
+    <div id="changePinModal" class="modal-overlay" onclick="handleBackdropClick(event, 'changePinModal')">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <h3 class="modal-title">🔑 تغيير الرقم السري للإدارة</h3>
+            <p style="font-size:0.76rem; color:var(--slate-600); margin-bottom:8px;">
+                سيتم حفظ الرقم السري الجديد على السحابة ليعمل به التطبيق على كافة الأجهزة:
+            </p>
+            <form onsubmit="submitChangePin(event)">
+                <div class="form-row">
+                    <label>الرقم السري الحالي:</label>
+                    <input type="password" id="oldPinInput" inputmode="numeric" class="input-field" placeholder="أدخل الرقم الحالي" required>
+                </div>
+                <div class="form-row">
+                    <label>الرقم السري الجديد (4 أرقام أو أكثر):</label>
+                    <input type="password" id="newPinInput" inputmode="numeric" minlength="4" class="input-field" placeholder="أدخل الرقم الجديد" required>
+                </div>
+                <div class="form-row">
+                    <label>تأكيد الرقم السري الجديد:</label>
+                    <input type="password" id="confirmPinInput" inputmode="numeric" minlength="4" class="input-field" placeholder="أعد كتابة الرقم الجديد" required>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+                    <button type="button" class="btn btn-light" onclick="closeAllModals()">إلغاء</button>
+                    <button type="submit" class="btn btn-emerald">حفظ الرقم الجديد ✅</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <div id="resetConfirmModal" class="modal-overlay" onclick="handleBackdropClick(event, 'resetConfirmModal')">
         <div class="modal-box" onclick="event.stopPropagation()">
@@ -1054,9 +1131,101 @@
     <div id="toast" class="toast hidden"></div>
 
     <script>
+        const DEFAULT_ADMIN_PIN = "2026";
         const FIREBASE_DB_URL = "https://borg-e5fc9-default-rtdb.europe-west1.firebasedatabase.app/borg_state.json";
         const STORAGE_KEY = "building_accounts_v6_compact";
-        const IS_RESIDENT_VIEW = new URLSearchParams(window.location.search).get("view") === "resident";
+        const ADMIN_AUTH_KEY = "borg_admin_unlocked_v1";
+
+        let isAdminUnlocked = false;
+
+        function getActiveAdminPin() {
+            if (state && state.adminPin && String(state.adminPin).trim().length >= 4) {
+                return String(state.adminPin).trim();
+            }
+            return DEFAULT_ADMIN_PIN;
+        }
+
+        function checkAdminSession() {
+            const forceResident = new URLSearchParams(window.location.search).get("view") === "resident";
+            if (forceResident) {
+                isAdminUnlocked = false;
+                return;
+            }
+            isAdminUnlocked = localStorage.getItem(ADMIN_AUTH_KEY) === "true";
+        }
+
+        function isReadOnlyMode() {
+            return !isAdminUnlocked;
+        }
+
+        function openPinModal() {
+            closeAllModals();
+            const modal = document.getElementById("pinModal");
+            const input = document.getElementById("pinInput");
+            input.value = "";
+            modal.classList.add("active");
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function submitAdminPin(e) {
+            e.preventDefault();
+            const entered = document.getElementById("pinInput").value.trim();
+            if (entered === getActiveAdminPin()) {
+                isAdminUnlocked = true;
+                localStorage.setItem(ADMIN_AUTH_KEY, "true");
+                closeAllModals();
+                renderAllViews();
+                showToast("تم فتح وضع الإدارة بنجاح 🛡️");
+            } else {
+                showToast("الرقم السري غير صحيح ❌");
+                document.getElementById("pinInput").value = "";
+            }
+        }
+
+        function openChangePinModal() {
+            if (isReadOnlyMode()) return;
+            closeAllModals();
+            document.getElementById("oldPinInput").value = "";
+            document.getElementById("newPinInput").value = "";
+            document.getElementById("confirmPinInput").value = "";
+            document.getElementById("changePinModal").classList.add("active");
+            setTimeout(() => document.getElementById("oldPinInput").focus(), 100);
+        }
+
+        function submitChangePin(e) {
+            e.preventDefault();
+            if (isReadOnlyMode()) return;
+            const oldPin = document.getElementById("oldPinInput").value.trim();
+            const newPin = document.getElementById("newPinInput").value.trim();
+            const confirmPin = document.getElementById("confirmPinInput").value.trim();
+
+            if (oldPin !== getActiveAdminPin()) {
+                showToast("الرقم السري الحالي غير صحيح ❌");
+                return;
+            }
+            if (newPin.length < 4) {
+                showToast("يجب أن يكون الرقم الجديد 4 أرقام على الأقل");
+                return;
+            }
+            if (newPin !== confirmPin) {
+                showToast("الرقم السري الجديد غير متطابق ❌");
+                return;
+            }
+
+            state.adminPin = newPin;
+            saveState();
+            closeAllModals();
+            showToast("تم تغيير وحفظ الرقم السري الجديد سحابياً ✅");
+        }
+
+        function lockAdminMode() {
+            isAdminUnlocked = false;
+            localStorage.removeItem(ADMIN_AUTH_KEY);
+            openNameEditIds.clear();
+            closeAllModals();
+            renderAllViews();
+            showToast("تم قفل الإدارة والعودة لوضع السكان 🔒");
+        }
 
         function closeAllModals() {
             document.querySelectorAll('.modal-overlay').forEach(modal => {
@@ -1067,7 +1236,7 @@
         }
 
         function openModal(id) {
-            if (IS_RESIDENT_VIEW && id !== "whatsappModal" && id !== "imgModal") return;
+            if (isReadOnlyMode() && id !== "whatsappModal" && id !== "imgModal" && id !== "pinModal") return;
             closeAllModals();
             const target = document.getElementById(id);
             if (target) {
@@ -1086,31 +1255,6 @@
                 closeAllModals();
             }
         });
-
-        function getResidentLink() {
-            const url = new URL(window.location.href);
-            url.searchParams.set("view", "resident");
-            return url.toString();
-        }
-
-        async function copyResidentLink() {
-            const link = getResidentLink();
-            try {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    await navigator.clipboard.writeText(link);
-                    showToast("تم نسخ لينك السكان (عرض فقط) 🔗");
-                    return;
-                }
-            } catch (e) {}
-
-            const tempInput = document.createElement("input");
-            tempInput.value = link;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand("copy");
-            document.body.removeChild(tempInput);
-            showToast("تم نسخ لينك السكان (عرض فقط) 🔗");
-        }
 
         const APARTMENT_REGISTRY = [
             { id: 1, floor: 1, apt: 1, name: "أ/ جاسر يحيي", status: "unpaid" },
@@ -1231,6 +1375,7 @@
 
         function buildDefaultState() {
             return {
+                adminPin: DEFAULT_ADMIN_PIN,
                 updatedAt: Date.now(),
                 currentMonth: "نوفمبر 2026",
                 months: {
@@ -1261,6 +1406,9 @@
             if (!parsed.currentMonth || !parsed.months[parsed.currentMonth]) {
                 parsed.currentMonth = keys[0];
             }
+            if (!parsed.adminPin || String(parsed.adminPin).trim().length < 4) {
+                parsed.adminPin = DEFAULT_ADMIN_PIN;
+            }
             parsed.updatedAt = Number(parsed.updatedAt) || 0;
             return parsed;
         }
@@ -1287,7 +1435,7 @@
         }
 
         async function pushToCloud() {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             state.updatedAt = Date.now();
             saveLocalState();
             setSyncStatus("12 دور • 84 شقة • جاري المزامنة...");
@@ -1315,19 +1463,19 @@
                     const cloudTime = Number(normalized.updatedAt) || 0;
                     const localTime = Number(state.updatedAt) || 0;
 
-                    if (IS_RESIDENT_VIEW || cloudTime >= localTime) {
+                    if (isReadOnlyMode() || cloudTime >= localTime) {
                         const prevMonth = state.currentMonth;
                         state = normalized;
-                        if (IS_RESIDENT_VIEW && prevMonth && state.months[prevMonth]) {
+                        if (isReadOnlyMode() && prevMonth && state.months[prevMonth]) {
                             state.currentMonth = prevMonth;
                         }
                         saveLocalState();
                         renderAllViews();
-                    } else if (!IS_RESIDENT_VIEW && localTime > cloudTime) {
+                    } else if (!isReadOnlyMode() && localTime > cloudTime) {
                         await pushToCloud();
                     }
                     setSyncStatus("12 دور • 84 شقة • متصل سحابياً ✅");
-                } else if (!IS_RESIDENT_VIEW && isInitial) {
+                } else if (!isReadOnlyMode() && isInitial) {
                     await pushToCloud();
                 } else {
                     setSyncStatus("12 دور • 84 شقة • متصل سحابياً ✅");
@@ -1338,6 +1486,7 @@
         }
 
         function saveState() {
+            if (isReadOnlyMode()) return;
             saveLocalState();
             pushToCloud();
         }
@@ -1454,6 +1603,7 @@
         function renderApartments() {
             const data = getMonthData();
             const isEm = Boolean(data.emergencyActive);
+            const readOnly = isReadOnlyMode();
             const query = document.getElementById("searchBox").value.trim().toLowerCase();
             const statusFilter = document.getElementById("filterStatus").value;
             const floorFilter = document.getElementById("filterFloor").value;
@@ -1476,24 +1626,24 @@
                 return;
             }
 
-            const disAttr = IS_RESIDENT_VIEW ? " disabled" : "";
+            const disAttr = readOnly ? " disabled" : "";
 
             container.innerHTML = filtered.map(apt => {
                 const total = getAptTotal(apt, isEm);
-                const isNameOpen = !IS_RESIDENT_VIEW && openNameEditIds.has(apt.id);
+                const isNameOpen = !readOnly && openNameEditIds.has(apt.id);
 
                 let cardClass = "is-unpaid";
                 let statusBtnClass = "status-unpaid";
-                let statusLabel = IS_RESIDENT_VIEW ? "⏳ متبقي" : "⏳ متبقي — اضغط لتأكيد التحصيل ✅";
+                let statusLabel = readOnly ? "⏳ متبقي" : "⏳ متبقي — اضغط لتأكيد التحصيل ✅";
 
                 if (apt.status === "paid") {
                     cardClass = "is-paid";
                     statusBtnClass = "status-paid";
-                    statusLabel = IS_RESIDENT_VIEW ? "✅ تم التحصيل (مسدد)" : "✅ تم التحصيل (مسدد) — اضغط للتغيير";
+                    statusLabel = readOnly ? "✅ تم التحصيل (مسدد)" : "✅ تم التحصيل (مسدد) — اضغط للتغيير";
                 } else if (apt.status === "closed") {
                     cardClass = "is-closed";
                     statusBtnClass = "status-closed";
-                    statusLabel = IS_RESIDENT_VIEW ? "🔒 شقة مغلقة" : "🔒 شقة مغلقة — اضغط للتفعيل";
+                    statusLabel = readOnly ? "🔒 شقة مغلقة" : "🔒 شقة مغلقة — اضغط للتفعيل";
                 }
 
                 const emTag = (isEm && apt.emergency > 0)
@@ -1504,11 +1654,11 @@
                 const emField = '<div class="mini-field"><label style="color:' + emLabelColor + ';">🚨 طوارئ</label><input type="number" min="0" value="' + (apt.emergency || 0) + '"' + disAttr + ' onchange="updateAptVal(' + apt.id + ', \'emergency\', this.value)"></div>';
                 const safeName = (apt.name || "").replace(/"/g, "&quot;");
 
-                const editNameBtn = IS_RESIDENT_VIEW
+                const editNameBtn = readOnly
                     ? ''
                     : '<button type="button" class="btn btn-outline" style="padding:6px 6px; font-size:0.74rem; width:100%;" onclick="toggleNameEdit(' + apt.id + ')">' + (isNameOpen ? '▲ إغلاق التعديل' : '✏️ تعديل الاسم') + '</button>';
 
-                const subActionsGridStyle = IS_RESIDENT_VIEW ? 'grid-template-columns: 1fr;' : 'grid-template-columns: 1fr 1fr;';
+                const subActionsGridStyle = readOnly ? 'grid-template-columns: 1fr;' : 'grid-template-columns: 1fr 1fr;';
 
                 return '<div class="apt-card ' + cardClass + '">' +
                     '<div class="apt-header">' +
@@ -1552,7 +1702,7 @@
         }
 
         function cycleAptStatus(id) {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const data = getMonthData();
             const apt = data.apartments.find(a => a.id === id);
             if (!apt) return;
@@ -1576,7 +1726,7 @@
         }
 
         function toggleNameEdit(id) {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             if (openNameEditIds.has(id)) {
                 openNameEditIds.delete(id);
             } else {
@@ -1586,7 +1736,7 @@
         }
 
         function updateAptVal(id, field, val) {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const data = getMonthData();
             const apt = data.apartments.find(a => a.id === id);
             if (!apt) return;
@@ -1620,7 +1770,7 @@
         }
 
         function executeFullMonthReset() {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const data = getMonthData();
             const clearExpenses = document.getElementById("resetClearExpensesCheck").checked;
 
@@ -1677,12 +1827,12 @@
         }
 
         function toggleEmergencyPanel() {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             document.getElementById("emergencyPanel").classList.toggle("hidden");
         }
 
         function toggleEmergencyActive() {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const data = getMonthData();
             data.emergencyActive = !data.emergencyActive;
             saveState();
@@ -1693,7 +1843,7 @@
         }
 
         function applyEmergencyToApartments() {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const data = getMonthData();
             const reason = document.getElementById("emReason").value.trim();
             const amount = Math.max(0, Number(document.getElementById("emValue").value) || 0);
@@ -1727,10 +1877,11 @@
 
         function renderExpenses() {
             const data = getMonthData();
+            const readOnly = isReadOnlyMode();
             document.getElementById("expHeaderMonth").textContent = state.currentMonth;
             const listEl = document.getElementById("expensesList");
             const items = data.expenses || [];
-            const disAttr = IS_RESIDENT_VIEW ? " disabled" : "";
+            const disAttr = readOnly ? " disabled" : "";
 
             let total = 0;
             if (items.length === 0) {
@@ -1741,7 +1892,7 @@
                     total += amt;
                     const safeName = (item.name || "").replace(/"/g, "&quot;");
                     const safeNote = (item.note || "").replace(/"/g, "&quot;");
-                    const delBtn = IS_RESIDENT_VIEW ? '' : '<button type="button" class="btn btn-outline" style="color:var(--rose-600); padding:5px 8px;" onclick="deleteExpense(' + item.id + ')">🗑️</button>';
+                    const delBtn = readOnly ? '' : '<button type="button" class="btn btn-outline" style="color:var(--rose-600); padding:5px 8px;" onclick="deleteExpense(' + item.id + ')">🗑️</button>';
                     return '<div class="expense-item">' +
                         '<div class="expense-top-row">' +
                             '<strong style="color:var(--slate-500); width:18px; font-size:0.8rem;">' + (idx + 1) + '.</strong>' +
@@ -1759,7 +1910,7 @@
 
         function addExpenseItem(e) {
             e.preventDefault();
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const data = getMonthData();
             if (!data.expenses) data.expenses = [];
             data.expenses.push({
@@ -1776,7 +1927,7 @@
         }
 
         function insertMonth11Expenses() {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const data = getMonthData();
             if (!data.expenses) data.expenses = [];
             const presets = [
@@ -1804,7 +1955,7 @@
         }
 
         function updateExpense(id, field, val) {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const data = getMonthData();
             const item = (data.expenses || []).find(x => x.id === id);
             if (!item) return;
@@ -1819,7 +1970,7 @@
         }
 
         function deleteExpense(id) {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const data = getMonthData();
             data.expenses = (data.expenses || []).filter(x => x.id !== id);
             saveState();
@@ -1829,7 +1980,7 @@
         }
 
         function openCopyExpensesModal() {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const others = Object.keys(state.months).filter(m => m !== state.currentMonth);
             if (others.length === 0) {
                 showToast("لا توجد شهور أخرى للنسخ منها");
@@ -1840,7 +1991,7 @@
         }
 
         function confirmCopyExpenses() {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const srcMonth = document.getElementById("copySourceMonth").value;
             const srcData = state.months[srcMonth];
             if (!srcData) return;
@@ -1855,7 +2006,7 @@
 
         function uploadInvoiceImage(e) {
             e.preventDefault();
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const file = document.getElementById("invFileInput").files[0];
             if (!file) return;
 
@@ -1896,6 +2047,7 @@
 
         function renderInvoices() {
             const data = getMonthData();
+            const readOnly = isReadOnlyMode();
             document.getElementById("invHeaderMonth").textContent = state.currentMonth;
             const grid = document.getElementById("invoicesGrid");
             const list = data.invoices || [];
@@ -1908,7 +2060,7 @@
             grid.innerHTML = list.map(inv => {
                 const safeTitle = (inv.title || "").replace(/"/g, "&quot;");
                 const amtHtml = inv.amount ? '<strong class="text-emerald">' + inv.amount + ' ج.م</strong>' : '';
-                const delBtn = IS_RESIDENT_VIEW ? '' : '<button type="button" class="btn btn-outline" style="width:100%; margin-top:5px; padding:4px; color:var(--rose-600); font-size:0.72rem;" onclick="deleteInvoice(' + inv.id + ')">حذف</button>';
+                const delBtn = readOnly ? '' : '<button type="button" class="btn btn-outline" style="width:100%; margin-top:5px; padding:4px; color:var(--rose-600); font-size:0.72rem;" onclick="deleteInvoice(' + inv.id + ')">حذف</button>';
                 return '<div class="inv-card">' +
                     '<img src="' + inv.image + '" alt="' + safeTitle + '" onclick="viewInvoiceModal(' + inv.id + ')">' +
                     '<div class="inv-meta">' +
@@ -1931,7 +2083,7 @@
         }
 
         function deleteInvoice(id) {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const data = getMonthData();
             data.invoices = (data.invoices || []).filter(x => x.id !== id);
             saveState();
@@ -1952,7 +2104,7 @@
             openNameEditIds.clear();
             closeAllModals();
             saveLocalState();
-            if (!IS_RESIDENT_VIEW) {
+            if (!isReadOnlyMode()) {
                 pushToCloud();
             }
             renderAllViews();
@@ -1960,7 +2112,7 @@
 
         function createNewMonth(e) {
             e.preventDefault();
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const name = document.getElementById("newMonthInput").value.trim();
             if (!name) return;
             if (state.months[name]) {
@@ -2079,7 +2231,7 @@
         }
 
         function exportBackupJSON() {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
@@ -2089,7 +2241,7 @@
         }
 
         function importBackupJSON(e) {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
@@ -2114,9 +2266,11 @@
         }
 
         function executeFactoryReset() {
-            if (IS_RESIDENT_VIEW) return;
+            if (isReadOnlyMode()) return;
+            const keepPin = getActiveAdminPin();
             localStorage.removeItem(STORAGE_KEY);
             state = buildDefaultState();
+            state.adminPin = keepPin;
             state.updatedAt = Date.now();
             saveState();
             closeAllModals();
@@ -2149,12 +2303,24 @@
         }
 
         function applyViewModeUI() {
-            if (IS_RESIDENT_VIEW) {
+            const readOnly = isReadOnlyMode();
+            const resBanner = document.getElementById("residentBanner");
+            const admBanner = document.getElementById("adminBanner");
+            const loginBtn = document.getElementById("btnOpenAdminLogin");
+            const lockBtn = document.getElementById("btnLockAdmin");
+
+            if (readOnly) {
                 document.body.classList.add("resident-mode");
-                document.getElementById("residentBanner").classList.remove("hidden");
+                resBanner.classList.remove("hidden");
+                admBanner.classList.add("hidden");
+                loginBtn.classList.remove("hidden");
+                lockBtn.classList.add("hidden");
             } else {
                 document.body.classList.remove("resident-mode");
-                document.getElementById("residentBanner").classList.add("hidden");
+                resBanner.classList.add("hidden");
+                admBanner.classList.remove("hidden");
+                loginBtn.classList.add("hidden");
+                lockBtn.classList.remove("hidden");
             }
         }
 
@@ -2169,6 +2335,7 @@
         }
 
         function initApp() {
+            checkAdminSession();
             closeAllModals();
             loadLocalState();
             renderAllViews();
